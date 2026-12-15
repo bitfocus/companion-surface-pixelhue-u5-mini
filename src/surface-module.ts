@@ -12,7 +12,7 @@ import {
 	CONNECTED_POLL_DELAY_MS,
 	CONNECT_WAIT_TIMEOUT_MS,
 } from './constants.js'
-import { DEFAULT_SURFACE_LAYOUT } from './layout.js'
+import { DEFAULT_SURFACE_LAYOUT, makeControlId, parseControlId } from './layout.js'
 import type { DeviceInfoT, DrawItem, HostContext, OpenConnection, OpenDeviceResult } from './types.js'
 
 class PixelhueSurfaceModule {
@@ -212,8 +212,8 @@ class PixelhueSurfaceModule {
 
 		for (const prop of drawProps) {
 			const controlId = prop.controlId ?? ''
-			const [col, row] = controlId.split('_').map(Number)
-			if (isNaN(col) || isNaN(row) || !Buffer.isBuffer(prop.image)) {
+			const parsed = parseControlId(controlId)
+			if (!parsed || !Buffer.isBuffer(prop.image)) {
 				this.#logger.warn(
 					`draw skipped: unsupported image type surfaceId=${surfaceId} controlId=${controlId} imageType=${typeof prop.image}`,
 				)
@@ -368,7 +368,7 @@ class PixelhueSurfaceModule {
 		if (!events) return
 		if (data.type === 0 || data.type === 1) {
 			const pressed = data.type === 0
-			const controlId = `${Number(data.column)}_${Number(data.row)}`
+			const controlId = makeControlId(Number(data.column), Number(data.row))
 			this.#logger.debug(
 				`send inputPress surfaceId=${surfaceId} controlId=${controlId} pressed=${pressed} data=${JSON.stringify(data)}`,
 			)
@@ -430,15 +430,20 @@ class PixelhueSurfaceModule {
 				return
 			}
 
-			const [col, row] = item.controlId.split('_').map(Number)
+			const parsed = parseControlId(item.controlId)
+			if (!parsed) {
+				this.#logger.warn(`draw send skipped: invalid controlId=${item.controlId}`)
+				setImmediate(() => sendOne())
+				return
+			}
 			try {
 				this.#logger.info(
-					`draw send surfaceId=${surfaceId} controlId=${item.controlId} column=${col} row=${row} base64Length=${item.base64.length} page=${item.page}`,
+					`draw send surfaceId=${surfaceId} controlId=${item.controlId} column=${parsed.column} row=${parsed.row} base64Length=${item.base64.length} page=${item.page}`,
 				)
 				c.socketWrapper?.send?.({
 					page: item.page ?? null,
-					column: col,
-					row,
+					column: parsed.column,
+					row: parsed.row,
 					data: item.base64,
 				})
 			} catch {
