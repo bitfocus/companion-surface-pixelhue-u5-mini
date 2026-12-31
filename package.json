@@ -15,7 +15,7 @@
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/bitfocus/companion.git"
+		"url": "git+https://github.com/bitfocus/companion-surface-pixelhue-u5-mini.git"
 	},
 	"engines": {
 		"node": "^22.18",

@@ -8,8 +8,8 @@
 	"description": "Pixelhue U5 Mini Surface integration for Companion 4.3 (remote TCP + discovery).",
 	"version": "1.0.2",
 	"license": "MIT",
-	"repository": "git+https://github.com/bitfocus/companion-surface-pixelhue-u5mini.git",
-	"bugs": "https://github.com/bitfocus/companion-surface-pixelhue-u5mini/issues",
+	"repository": "git+https://github.com/bitfocus/companion-surface-pixelhue-u5-mini.git",
+	"bugs": "https://github.com/bitfocus/companion-surface-pixelhue-u5-mini/issues",
 	"maintainers": [{ "name": "Pixelhue U5 Mini" }],
 	"runtime": {
 		"type": "node22",
